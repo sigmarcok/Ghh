@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="background:#1a1a1a;color:#fff;font-family:sans-serif;text-align:center;margin:8px">
+  <canvas id="p" width="110" height="110" style="background:#fff;border:2px solid #0f0;touch-action:none"></canvas>
+  <button onclick="x.clearRect(0,0,110,110)">Xóa</button><br>
+  DMG:<input id="d" type="number" value="80" style="width:42px">
+  SPD:<input id="s" type="number" value="20" style="width:42px">
+  SKILL:<input id="c" type="color" value="#00ffcc">
+  <button onclick="w.src=p.toDataURL();hp=500;if(!r){r=1;L()}">CHƠI (Chạm/Space)</button><br>
+  <canvas id="g" width="360" height="220" style="background:#000;margin-top:8px;border:1px solid #444"></canvas>
+<script>
+let p=document.getElementById('p'),x=p.getContext('2d'),g=document.getElementById('g'),y=g.getContext('2d'),w=new Image(),dn=0,a=0,sw=0,hp=500,r=0,bx=-99,ac=new (window.AudioContext||window.webkitAudioContext)();
+x.lineWidth=4;x.lineCap='round';
+let pos=e=>{let b=p.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[t.clientX-b.left,t.clientY-b.top]};
+p.onpointerdown=e=>{dn=1;x.beginPath();x.moveTo(...pos(e))};
+p.onpointermove=e=>{if(dn){x.lineTo(...pos(e));x.stroke()}};
+onpointerup=()=>dn=0;
+function snd(f1,f2){let o=ac.createOscillator(),gn=ac.createGain();o.connect(gn);gn.connect(ac.destination);o.frequency.setValueAtTime(f1,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+.15);gn.gain.exponentialRampToValueAtTime(.01,ac.currentTime+.15);o.start();o.stop(ac.currentTime+.15)}
+function atk(){if(!sw){ac.resume();sw=1;bx=130;snd(600,100)}}
+onkeydown=e=>{if(e.code=='Space')atk()};g.onpointerdown=atk;
+function L(){
+  y.clearRect(0,0,360,220);let dm=+d.value,sp=+s.value/100;
+  y.strokeStyle='#fff';y.lineWidth=3;y.beginPath();
+  y.arc(80,100,12,0,7);y.moveTo(80,112);y.lineTo(80,155);y.moveTo(80,155);y.lineTo(65,190);y.moveTo(80,155);y.lineTo(95,190);y.moveTo(80,125);y.lineTo(105,130);y.stroke();
+  if(hp>0){y.fillStyle='#f33';y.fillRect(280,95,30,95);y.fillStyle='#fff';y.fillText('HP:'+hp,275,85)}else{y.fillStyle='#0f0';y.fillText('WIN!',275,140)}
+  if(bx>0){bx+=10;y.fillStyle=c.value;y.beginPath();y.arc(bx,130,14,0,7);y.fill();if(bx>=280&&hp>0){hp=Math.max(0,hp-dm);bx=-99;snd(150,40)}if(bx>360)bx=-99}
+  y.save();y.translate(105,130);
+  if(sw){a+=sp;y.beginPath();y.arc(0,0,85,-0.5,a);y.strokeStyle=c.value;y.lineWidth=10;y.stroke();if(a>=2.1){sw=0;a=0}}
+  y.rotate(a);y.drawImage(w,-55,-100);y.restore();requestAnimationFrame(L)
+}
+</script>
+</body>
+</html>
